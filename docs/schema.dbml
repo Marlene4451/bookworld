@@ -1,0 +1,46 @@
+// Schéma de la base finale BookWorld
+// À coller sur https://dbdiagram.io/d pour obtenir le diagramme
+
+Table countries {
+  country_code text [pk]
+  country_name text [not null]
+  region text
+  is_active integer
+}
+
+Table channels {
+  channel_code text [pk]
+  channel_name text [not null]
+  channel_group text
+}
+
+Table sales {
+  order_id text [pk]
+  order_date text [not null]
+  book_id text [not null, ref: > books.book_id]
+  country_code text [not null, ref: > countries.country_code]
+  channel_code text [ref: > channels.channel_code]
+  quantity integer [not null]
+  discount_rate real [not null]
+  unit_price_gbp real [not null]
+  revenue_gbp real [not null]
+  revenue_eur real [not null]
+}
+
+Table sales_by_country {
+  country_code text [pk, ref: - countries.country_code]
+  country_name text [not null]
+  total_orders integer [not null]
+  total_quantity integer [not null]
+  total_revenue_gbp real [not null]
+  total_revenue_eur real [not null]
+}
+
+Table books {
+  book_id text [pk]
+  title text [not null]
+  price_gbp real [not null]
+  price_eur real [not null]
+  rating integer
+  availability text
+}
