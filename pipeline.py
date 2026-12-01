@@ -23,7 +23,7 @@ REFERENCE_DB_PATH = "data/bookworld_reference.db"
 FINAL_DB_PATH = "data/bookworld_final.db"
 SCHEMA_PATH = "schema_final.sql"
 BOOKS_URL = "https://books.toscrape.com/"
-EXCHANGE_API_URL = "https://api.frankfurter.dev/v1/latest"
+EXCHANGE_API_URL = "https://api.frankfurter.dev/v1"
 TIMEOUT = 10  # secondes d'attente maximum pour une requête web
 
 # Les notes du site sont écrites en toutes lettres dans le HTML
@@ -110,8 +110,13 @@ def scrape_books(url=BOOKS_URL):
     return df
 
 
-def get_gbp_to_eur_rate(url=EXCHANGE_API_URL):
-    """Demande à l'API Frankfurter le taux de change livre sterling -> euro."""
+def get_gbp_to_eur_rate(date="latest"):
+    """Demande à l'API Frankfurter le taux de change livre sterling -> euro.
+
+    date = "latest" (par défaut) : dernier taux publié.
+    date = "2026-11-30" par exemple : taux de ce jour-là, pour reproduire un résultat.
+    """
+    url = f"{EXCHANGE_API_URL}/{date}"
     try:
         response = requests.get(url, params={"from": "GBP", "to": "EUR"}, timeout=TIMEOUT)
         response.raise_for_status()
