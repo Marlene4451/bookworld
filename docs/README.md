@@ -3,7 +3,7 @@
 Projet data qui rassemble les ventes de BookWorld (entreprise fictive de vente de livres en ligne) à partir de quatre sources, produit un indicateur de ventes par pays, le stocke dans une base SQLite et l'expose via une API REST protégée par un token.
 
 Sources utilisées :
-- `data/sales_raw.csv` : ventes brutes ;
+- `data/sales_raw.csv` : ventes brutes (non publié sur GitHub car il contient des noms et prénoms, voir RGPD) ;
 - `data/bookworld_reference.db` : base SQLite des référentiels (pays) ;
 - https://books.toscrape.com/ : catalogue de livres (première page scrapée) ;
 - API Frankfurter : taux de change livre sterling (GBP) → euro (EUR).
@@ -20,7 +20,7 @@ pip install -r requirements.txt
 
 ## 2. Exécuter le pipeline
 
-Placer `sales_raw.csv` et `bookworld_reference.db` dans le dossier `data/`, puis :
+Placer `sales_raw.csv` (fourni avec l'énoncé, volontairement absent du dépôt) et `bookworld_reference.db` dans le dossier `data/`, puis :
 
 ```bash
 python pipeline.py
@@ -52,7 +52,9 @@ Le pipeline doit avoir été exécuté avant, pour que la base finale existe.
 python api.py
 ```
 
-L'API répond sur http://127.0.0.1:5000.
+L'API répond sur http://127.0.0.1:5000. Si `API_TOKEN` n'est pas définie, l'API refuse de démarrer et affiche un message d'erreur : il n'existe aucun token par défaut.
+
+Le mode debug de Flask est désactivé (il permettrait d'exécuter du code à distance). Pour le développement local uniquement, on peut l'activer avec `FLASK_DEBUG=1`.
 
 | Méthode | Endpoint | Token | Description |
 |---|---|---|---|
@@ -99,10 +101,10 @@ Coller la clé publique dans GitHub > Settings > SSH and GPG keys > New SSH key,
 | `schema_final.sql` | Structure de la base finale (tables, clés, relations) |
 | `api.py` | API REST Flask avec authentification par token |
 | `bookworld_notebook.ipynb` | Notebook qui déroule le pipeline pas à pas, avec contrôles, graphique et test de l'API |
-| `docs/` | Rapport, schéma de la base (image et fichier dbdiagram) |
+| `docs/` | Rapport final (`rapport_bookworld.docx`), schéma de la base (image et fichier dbdiagram) |
 | `requirements.txt` | Bibliothèques Python à installer |
-| `data/` | Fichiers sources et base finale générée |
+| `data/` | Base de référence ; y placer `sales_raw.csv`. La base finale y est générée (non publiée) |
 
 ## RGPD
 
-Les noms et prénoms des clients sont présents dans les ventes brutes mais ne servent pas à l'indicateur de ventes par pays. Ils sont supprimés dès le nettoyage et n'existent dans aucune table de la base finale (principe de minimisation des données).
+Les noms et prénoms des clients sont présents dans les ventes brutes mais ne servent pas à l'indicateur de ventes par pays. Ils sont supprimés dès le nettoyage et n'existent dans aucune table de la base finale (principe de minimisation des données). Pour la même raison, le fichier brut `sales_raw.csv` n'est pas publié dans ce dépôt (exclu par `.gitignore`).

@@ -2,3 +2,4 @@
 __pycache__/
 data/bookworld_final.db
 .env
+data/sales_raw.csv

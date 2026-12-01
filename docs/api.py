@@ -6,16 +6,29 @@ Lancer l'API :  python api.py   (puis ouvrir http://127.0.0.1:5000/health)
 Authentification : chaque appel à /sales-by-country doit envoyer l'en-tête
     Authorization: Bearer <token>
 Le token attendu est lu dans la variable d'environnement API_TOKEN.
+Si API_TOKEN n'est pas définie, l'API refuse de démarrer.
+
+Mode debug de Flask : désactivé par défaut. Pour le développement uniquement,
+on peut l'activer avec la variable d'environnement FLASK_DEBUG=1.
 """
 
 import os
 import sqlite3
+import sys
 
 from flask import Flask, jsonify, request
 
 FINAL_DB_PATH = "data/bookworld_final.db"
-# Le token n'est pas écrit en dur dans le code : on le lit dans l'environnement
-API_TOKEN = os.environ.get("API_TOKEN", "change-moi")
+# Le token n'est jamais écrit dans le code : on le lit dans l'environnement.
+# Pas de valeur par défaut : sans token, on arrête le programme.
+API_TOKEN = os.environ.get("API_TOKEN")
+if not API_TOKEN:
+    sys.exit(
+        "[ERREUR] La variable d'environnement API_TOKEN n'est pas définie.\n"
+        "Définissez-la avant de lancer l'API, par exemple :\n"
+        '  Windows (PowerShell) : $env:API_TOKEN="mon-token-secret"\n'
+        '  macOS / Linux :        export API_TOKEN="mon-token-secret"'
+    )
 
 app = Flask(__name__)
 
@@ -58,4 +71,7 @@ def sales_by_country():
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    # Le mode debug permet d'exécuter du code à distance : il reste désactivé,
+    # sauf si on l'active volontairement avec FLASK_DEBUG=1 (développement local).
+    debug_mode = os.environ.get("FLASK_DEBUG") == "1"
+    app.run(debug=debug_mode)
